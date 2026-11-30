@@ -34,3 +34,17 @@ jobs:
           echo "total=$TOTAL ok=$OK report=$REPORT"
           test "$TOTAL" -ge 1
           test -s "$REPORT"
+
+  published:
+    # The same check through the published tag, exactly as users reference it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: monitor
+        uses: ptcNN/backlink-monitor@v1
+        with:
+          links: links.csv
+          data-dir: ${{ runner.temp }}/backlink-monitor
+          create-issue: 'false'
+          commit: 'false'
+      - run: test "${{ steps.monitor.outputs.total }}" -ge 1
