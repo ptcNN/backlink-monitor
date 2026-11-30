@@ -1,3 +1,4 @@
+# Replace these demo rows with your own links. Columns: page,target,expect,note
 page,target,expect,note
 https://kimolog.com/teknoloji/yigit-aksut-kimdir,backlinkajans.com,dofollow,Demo - replace with your own links
 https://en.wikipedia.org/wiki/Node.js,nodejs.org,any,Demo - a nofollow link that is expected
