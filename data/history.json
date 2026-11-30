@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "links": {
+    "https://kimolog.com/teknoloji/yigit-aksut-kimdir|backlinkajans.com": {
+      "page": "https://kimolog.com/teknoloji/yigit-aksut-kimdir",
+      "target": "backlinkajans.com",
+      "firstSeen": "2026-11-30T22:17:35.023Z",
+      "lastKnown": {
+        "at": "2026-11-30T22:17:35.023Z",
+        "health": "ok",
+        "http": 200,
+        "link": "dofollow",
+        "anchor": "backlinkajans.com",
+        "noindex": false,
+        "canonical": "same"
+      },
+      "lastOkAt": "2026-11-30T22:17:35.023Z",
+      "runs": [
+        {
+          "at": "2026-11-30T22:17:35.023Z",
+          "health": "ok",
+          "http": 200,
+          "link": "dofollow",
+          "anchor": "backlinkajans.com",
+          "noindex": false,
+          "canonical": "same"
+        }
+      ],
+      "lastCheckedAt": "2026-11-30T22:17:35.023Z",
+      "unreadableStreak": 0
+    },
+    "https://en.wikipedia.org/wiki/Node.js|nodejs.org": {
+      "page": "https://en.wikipedia.org/wiki/Node.js",
+      "target": "nodejs.org",
+      "firstSeen": "2026-11-30T22:17:34.495Z",
+      "lastKnown": {
+        "at": "2026-11-30T22:17:34.495Z",
+        "health": "ok",
+        "http": 200,
+        "link": "nofollow",
+        "anchor": "Official website",
+        "noindex": false,
+        "canonical": "same"
+      },
+      "lastOkAt": "2026-11-30T22:17:34.495Z",
+      "runs": [
+        {
+          "at": "2026-11-30T22:17:34.495Z",
+          "health": "ok",
+          "http": 200,
+          "link": "nofollow",
+          "anchor": "Official website",
+          "noindex": false,
+          "canonical": "same"
+        }
+      ],
+      "lastCheckedAt": "2026-11-30T22:17:34.495Z",
+      "unreadableStreak": 0
+    }
+  },
+  "updatedAt": "2026-11-30T22:17:35.525Z"
+}
