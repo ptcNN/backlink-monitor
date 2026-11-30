@@ -10,7 +10,7 @@
 ![Dependencies](https://img.shields.io/badge/dependencies-0-10b981.svg)
 ![Runs on GitHub Actions](https://img.shields.io/badge/runs%20on-GitHub%20Actions-1c1917.svg?logo=githubactions&logoColor=white)
 
-**[Quick start](#-track-your-links-in-3-minutes)** · **[GitHub Action](#-add-it-to-any-repository-github-action)** · **[Command line](#-command-line)** · **[Statuses](#-what-the-statuses-mean)** · **[Türkçe](README.tr.md)**
+**[Interface](#️-use-it-on-your-computer-with-an-interface)** · **[Quick start](#-track-your-links-in-3-minutes)** · **[GitHub Action](#-add-it-to-any-repository-github-action)** · **[Command line](#-command-line)** · **[Statuses](#-what-the-statuses-mean)** · **[Türkçe](README.tr.md)**
 
 </div>
 
@@ -35,6 +35,18 @@ You paid for a guest post, got a link, and moved on. Six months later the articl
 | ✏️ **Anchor changed** | Someone edited your anchor text |
 
 **No false alarms.** Cloudflare challenges, 403 and 429 answers are reported as *unreadable* and retried. They never count as a lost link. Alerts are sent only when something **changes**, and you get a "recovered" note when a problem is fixed.
+
+## 🖥️ Use it on your computer, with an interface
+
+One command opens a local dashboard in your browser. Add links, check them with one click, see the history. Everything stays on your computer in a `links.csv` file. You only need [Node.js](https://nodejs.org) 20 or newer.
+
+```bash
+npx github:ptcNN/backlink-monitor ui
+```
+
+<img src="assets/ui.png" alt="backlink-monitor local interface with healthy, warning, broken and unreadable links" width="100%">
+
+Run it in any folder: it uses `links.csv` there (or creates it). The same file works with the command line and the daily GitHub check below, so you can start on your computer and move to automatic tracking later.
 
 ## 🚀 Track your links in 3 minutes
 
@@ -124,6 +136,9 @@ No install needed, only [Node.js](https://nodejs.org) 20 or newer.
 ```bash
 # one page
 npx github:ptcNN/backlink-monitor check https://news-site.com/article yoursite.com
+
+# local web interface
+npx github:ptcNN/backlink-monitor ui links.csv --port 4545
 
 # a whole list, with history and an HTML report
 npx github:ptcNN/backlink-monitor run links.csv --html report.html

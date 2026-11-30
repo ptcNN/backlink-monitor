@@ -10,7 +10,7 @@
 ![Bağımlılık](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-0-10b981.svg)
 ![GitHub Actions](https://img.shields.io/badge/%C3%A7al%C4%B1%C5%9F%C4%B1r-GitHub%20Actions-1c1917.svg?logo=githubactions&logoColor=white)
 
-**[Hızlı başlangıç](#-3-dakikada-takibe-başla)** · **[GitHub Action](#-kendi-repona-ekle-github-action)** · **[Komut satırı](#-komut-satırı)** · **[Durumlar](#-durumların-anlamı)** · **[English](README.md)**
+**[Arayüz](#️-bilgisayarında-arayüzle-kullan)** · **[Hızlı başlangıç](#-3-dakikada-takibe-başla)** · **[GitHub Action](#-kendi-repona-ekle-github-action)** · **[Komut satırı](#-komut-satırı)** · **[Durumlar](#-durumların-anlamı)** · **[English](README.md)**
 
 </div>
 
@@ -35,6 +35,18 @@ Tanıtım yazısı aldın, linkin yayına girdi ve işine döndün. Altı ay son
 | ✏️ **Anchor değişmiş** | Anchor metnin düzenlenmiş |
 
 **Yanlış alarm yok.** Cloudflare doğrulama sayfaları, 403 ve 429 yanıtları *okunamadı* sayılır ve tekrar denenir; asla link kaybı sayılmaz. Uyarı yalnızca bir şey **değiştiğinde** gelir. Sorun düzelince de "düzeldi" bildirimi alırsın.
+
+## 🖥️ Bilgisayarında arayüzle kullan
+
+Tek komut, tarayıcında yerel bir panel açar. Link ekle, tek tıkla kontrol et, geçmişi gör. Her şey bilgisayarında, bir `links.csv` dosyasında durur. Yalnızca [Node.js](https://nodejs.org) 20 ya da üstü gerekir.
+
+```bash
+npx github:ptcNN/backlink-monitor ui
+```
+
+<img src="assets/ui-tr.png" alt="Sağlam, dikkat, sorunlu ve okunamayan linklerin göründüğü backlink-monitor yerel arayüzü" width="100%">
+
+Hangi klasörde çalıştırırsan oradaki `links.csv` dosyasını kullanır (yoksa oluşturur). Aynı dosya komut satırıyla ve aşağıdaki günlük GitHub kontrolüyle de çalışır. Bilgisayarında başlayıp sonra otomatik takibe geçebilirsin.
 
 ## 🚀 3 dakikada takibe başla
 
@@ -127,6 +139,9 @@ Kurulum gerekmez, yalnızca [Node.js](https://nodejs.org) 20 ya da üstü yeter.
 ```bash
 # tek sayfa
 npx github:ptcNN/backlink-monitor check https://haber-sitesi.com/yazi siteniz.com --lang tr
+
+# yerel arayüz
+npx github:ptcNN/backlink-monitor ui links.csv --port 4545
 
 # tüm liste, geçmiş ve HTML raporla
 npx github:ptcNN/backlink-monitor run links.csv --html rapor.html --lang tr

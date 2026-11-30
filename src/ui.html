@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>backlink-monitor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 30V14a12 12 0 0 1 24 0v16z' fill='%23eec51c'/%3E%3Cpath d='M11 13q2-2 4 0M17 13q2-2 4 0' stroke='%23111' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M12 17h8q-1 4-4 4t-4-4z' fill='%23111'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg:#f5f5f4; --card:#fff; --ink:#1c1917; --ink2:#44403c; --muted:#78716c; --line:#e7e5e4; --soft:#fafaf9;
+    --ok:#047857; --okbg:#ecfdf5; --okln:#a7f3d0;
+    --warn:#c2410c; --warnbg:#fff7ed; --warnln:#fed7aa;
+    --fail:#b91c1c; --failbg:#fef2f2; --failln:#fecaca;
+    --unk:#475569; --unkbg:#f1f5f9; --unkln:#cbd5e1;
+    --mascot:#eec51c; --r:14px;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--ink); font:14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing:antialiased; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  a { color:inherit; }
+  .wrap { max-width:1280px; margin:0 auto; padding:0 24px; }
+
+  /* top bar */
+  header { position:sticky; top:0; z-index:20; background:rgba(245,245,244,.85); backdrop-filter:saturate(1.4) blur(10px); border-bottom:1px solid var(--line); }
+  .bar { display:flex; align-items:center; gap:14px; height:64px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:-.01em; font-size:16px; }
+  .brand small { display:block; font-weight:500; color:var(--muted); font-size:12px; letter-spacing:0; max-width:420px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .spacer { flex:1; }
+  .btn { display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); cursor:pointer; font-weight:600; white-space:nowrap; text-decoration:none; transition:background .15s, border-color .15s, transform .05s; }
+  .btn:hover { border-color:#d6d3d1; background:var(--soft); }
+  .btn:active { transform:translateY(1px); }
+  .btn.primary { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .btn.primary:hover { background:#292524; }
+  .btn[disabled] { opacity:.55; cursor:not-allowed; }
+  .btn svg { width:16px; height:16px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card); }
+  .seg button { border:0; background:none; padding:0 10px; height:36px; cursor:pointer; font-weight:600; color:var(--muted); }
+  .seg button.on { background:var(--ink); color:#fff; }
+  .progress { height:3px; background:transparent; }
+  .progress i { display:block; height:100%; width:0; background:var(--ok); transition:width .3s; }
+
+  main.wrap { padding-top:24px; padding-bottom:64px; }
+
+  /* stats */
+  .stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+  .stat { text-align:left; background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:14px 16px; cursor:pointer; transition:border-color .15s, box-shadow .15s; }
+  .stat:hover { border-color:#d6d3d1; }
+  .stat.on { border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); }
+  .stat span { display:flex; align-items:center; gap:8px; color:var(--muted); font-weight:600; font-size:13px; }
+  .stat b { display:block; font-size:28px; line-height:1.2; margin-top:4px; letter-spacing:-.02em; }
+  .dot { width:8px; height:8px; border-radius:50%; display:inline-block; flex:none; }
+  .d-ok{background:var(--ok)} .d-warn{background:var(--warn)} .d-fail{background:var(--fail)} .d-unknown{background:#94a3b8} .d-none{background:#d6d3d1}
+  .stat.ok b{color:var(--ok)} .stat.warn b{color:var(--warn)} .stat.fail b{color:var(--fail)} .stat.unknown b{color:var(--unk)}
+
+  /* changes */
+  .changes { margin-top:16px; background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:14px 18px; display:none; }
+  .changes h3 { margin:0 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .changes ul { margin:0; padding-left:18px; }
+  .changes li { margin:3px 0; font-weight:600; }
+
+  /* toolbar */
+  .toolbar { display:flex; gap:10px; align-items:center; margin:22px 0 12px; flex-wrap:wrap; }
+  .search { flex:1; min-width:220px; position:relative; }
+  .search input { width:100%; height:38px; border:1px solid var(--line); border-radius:10px; background:var(--card); padding:0 12px 0 36px; outline:none; }
+  .search input:focus { border-color:var(--ink); }
+  .search svg { position:absolute; left:11px; top:11px; width:16px; height:16px; color:var(--muted); }
+
+  /* add panel */
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px; margin-bottom:12px; display:none; }
+  .panel.open { display:block; }
+  .form { display:grid; grid-template-columns:2.2fr 1.3fr 1fr 1.3fr auto; gap:10px; align-items:end; }
+  label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase; letter-spacing:.05em; }
+  .field input, .field select, textarea { width:100%; height:38px; border:1px solid var(--line); border-radius:10px; padding:0 12px; background:var(--soft); outline:none; }
+  textarea { height:150px; padding:10px 12px; font-family:ui-monospace, Consolas, monospace; font-size:13px; resize:vertical; }
+  .field input:focus, .field select:focus, textarea:focus { border-color:var(--ink); background:#fff; }
+  .hint { color:var(--muted); font-size:12.5px; margin-top:8px; }
+  .msg { font-size:13px; font-weight:600; margin-top:8px; min-height:18px; }
+  .msg.err { color:var(--fail); } .msg.ok { color:var(--ok); }
+
+  /* table */
+  .table { background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow-x:auto; }
+  .table table { min-width:760px; }
+  @media (max-width:640px) { .table table { min-width:0; } }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; padding:11px 14px; background:var(--soft); border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:12px 14px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  tr.row { cursor:pointer; transition:background .12s; }
+  tr.row:hover { background:var(--soft); }
+  tr.row.checking td { opacity:.55; }
+  tr:last-child td { border-bottom:0; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; border:1px solid transparent; }
+  .p-ok{color:var(--ok);background:var(--okbg);border-color:var(--okln)} .p-warn{color:var(--warn);background:var(--warnbg);border-color:var(--warnln)}
+  .p-fail{color:var(--fail);background:var(--failbg);border-color:var(--failln)} .p-unknown{color:var(--unk);background:var(--unkbg);border-color:var(--unkln)}
+  .p-none{color:var(--muted);background:var(--soft);border-color:var(--line)}
+  .page { min-width:0; max-width:380px; }
+  .page b { display:block; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .page small { display:block; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tag { display:inline-block; font:600 12px ui-monospace, Consolas, monospace; padding:2px 8px; border-radius:6px; background:var(--soft); border:1px solid var(--line); white-space:nowrap; }
+  .tag.dofollow { color:var(--ok); border-color:var(--okln); background:var(--okbg); }
+  .anchor { max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink2); }
+  .muted { color:var(--muted); }
+  .spark { display:flex; gap:2px; align-items:flex-end; height:18px; }
+  .spark i { width:5px; height:14px; border-radius:2px; }
+  .spark i.ok{background:#6ee7b7} .spark i.warn{background:#fdba74} .spark i.fail{background:#fca5a5} .spark i.unknown{background:#cbd5e1}
+  .acts { display:flex; gap:4px; justify-content:flex-end; }
+  .icon { width:32px; height:32px; display:inline-grid; place-items:center; border-radius:8px; border:1px solid transparent; background:none; cursor:pointer; color:var(--muted); }
+  .icon:hover { background:var(--bg); color:var(--ink); border-color:var(--line); }
+  .icon.del:hover { color:var(--fail); }
+  .icon svg { width:16px; height:16px; }
+  .spin svg { animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  tr.detail td { background:var(--soft); padding:0; }
+  .det { display:grid; grid-template-columns:1.3fr 1fr; gap:24px; padding:16px 20px 18px; }
+  .det h4 { margin:0 0 8px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .det ul.notes { margin:0; padding-left:18px; }
+  .det ul.notes li { margin:3px 0; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:13px; }
+  .kv dt { color:var(--muted); } .kv dd { margin:0; word-break:break-all; }
+
+  .empty { text-align:center; padding:56px 20px 64px; }
+  .empty h2 { margin:14px 0 6px; font-size:20px; }
+  .empty p { margin:0 auto 18px; color:var(--muted); max-width:440px; }
+  footer { text-align:center; color:var(--muted); font-size:12.5px; margin-top:28px; }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; padding:10px 16px; border-radius:10px; font-weight:600; opacity:0; transition:.2s; pointer-events:none; }
+  .toast.on { opacity:1; transform:translateX(-50%); }
+
+  @media (max-width:980px) {
+    .stats { grid-template-columns:repeat(3,1fr); }
+    .form { grid-template-columns:1fr 1fr; }
+    .hide-m { display:none; }
+    .brand small { display:none; }
+  }
+  @media (max-width:640px) {
+    .wrap { padding:0 14px; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+    .det { grid-template-columns:1fr; }
+    .hide-s { display:none; }
+    .btn .lbl { display:none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg width="30" height="34" viewBox="0 0 170 210" aria-hidden="true"><path d="M0 210V95a85 85 0 0 1 170 0v115z" fill="var(--mascot)"/><path d="M52 88q12-14 24 0M100 88q12-14 24 0" stroke="#111" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M60 118h56q-4 30-28 30t-28-30z" fill="#111"/></svg>
+      <div>backlink-monitor<small id="file"></small></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="seg" id="langSeg"><button data-l="tr">TR</button><button data-l="en">EN</button></div>
+    <a class="btn hide-s" id="reportBtn" href="#" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="lbl" data-t="report"></span></a>
+    <button class="btn primary" id="checkAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5"/></svg><span class="lbl" data-t="checkAll"></span></button>
+  </div>
+  <div class="progress"><i id="prog"></i></div>
+</header>
+
+<main class="wrap">
+  <div class="stats" id="stats"></div>
+  <div class="changes" id="changes"><h3 data-t="changes"></h3><ul id="changeList"></ul></div>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off">
+    </div>
+    <button class="btn" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="add"></span></button>
+    <button class="btn" id="importBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="bulk"></span></button>
+  </div>
+
+  <div class="panel" id="addPanel">
+    <form class="form" id="addForm">
+      <div class="field"><label data-t="fPage"></label><input name="page" required placeholder="https://news-site.com/article"></div>
+      <div class="field"><label data-t="fTarget"></label><input name="target" required placeholder="yoursite.com"></div>
+      <div class="field"><label data-t="fExpect"></label><select name="expect"><option value="dofollow">dofollow</option><option value="any" data-t="any"></option></select></div>
+      <div class="field"><label data-t="fNote"></label><input name="note"></div>
+      <button class="btn primary" type="submit" data-t="save"></button>
+    </form>
+    <div class="hint" data-t="addHint"></div>
+    <div class="msg" id="addMsg"></div>
+  </div>
+
+  <div class="panel" id="importPanel">
+    <label data-t="bulkLabel"></label>
+    <textarea id="importText" placeholder="https://news-site.com/article,yoursite.com&#10;https://blog.example/review,yoursite.com"></textarea>
+    <div style="display:flex;gap:10px;align-items:end;margin-top:10px;flex-wrap:wrap">
+      <div class="field" style="flex:1;min-width:200px"><label data-t="bulkTarget"></label><input id="importTarget" placeholder="yoursite.com"></div>
+      <button class="btn primary" id="importGo" data-t="bulkGo"></button>
+    </div>
+    <div class="hint" data-t="bulkHint"></div>
+    <div class="msg" id="importMsg"></div>
+  </div>
+
+  <div class="table" id="tableWrap">
+    <table>
+      <thead><tr>
+        <th data-t="thStatus"></th><th data-t="thPage"></th><th class="hide-s" data-t="thTarget"></th><th data-t="thRel"></th>
+        <th class="hide-m" data-t="thAnchor"></th><th class="hide-m" data-t="thHistory"></th><th class="hide-s" data-t="thChecked"></th><th></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>
+      <svg width="86" height="106" viewBox="0 0 170 210" aria-hidden="true"><path d="M0 210V95a85 85 0 0 1 170 0v115z" fill="var(--mascot)"/><path d="M52 88q12-14 24 0M100 88q12-14 24 0" stroke="#111" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M60 118h56q-4 30-28 30t-28-30z" fill="#111"/></svg>
+      <h2 data-t="emptyTitle"></h2>
+      <p data-t="emptyText"></p>
+      <button class="btn primary" id="emptyAdd" data-t="add"></button>
+    </div>
+  </div>
+
+  <footer><span data-t="footer"></span> · <a href="https://github.com/ptcNN/backlink-monitor" target="_blank" rel="noopener">GitHub</a> · <a id="sponsor" href="https://backlinkajans.com" target="_blank" rel="noopener">BacklinkAjans</a></footer>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const T = {
+  tr: {
+    report:'Rapor indir', checkAll:'Tümünü kontrol et', checking:'Kontrol ediliyor', changes:'Son kontrolden bu yana değişenler',
+    add:'Link ekle', bulk:'Toplu ekle', search:'Sayfa, hedef ya da anchor ara…',
+    fPage:'Yayın sayfası', fTarget:'Hedef (alan adın)', fExpect:'Beklenen', fNote:'Not', any:'farketmez', save:'Ekle',
+    addHint:'Hedef olarak alan adı yazarsan (siteniz.com) sitenin her sayfası sayılır. Tam URL yazarsan yalnız o sayfa aranır.',
+    bulkLabel:'Her satıra bir link: sayfa, hedef (virgül ya da noktalı virgül). Excel\'den de yapıştırabilirsin.',
+    bulkTarget:'Hedef sütunu yoksa kullanılacak alan adı', bulkGo:'Listeye ekle',
+    bulkHint:'Başlık satırı varsa (page,target ya da sayfa,hedef) otomatik tanınır.',
+    thStatus:'Durum', thPage:'Yayın sayfası', thTarget:'Hedef', thRel:'rel', thAnchor:'Anchor', thHistory:'Geçmiş', thChecked:'Son kontrol',
+    total:'Toplam', notChecked:'Kontrol edilmedi', emptyTitle:'Henüz takip ettiğin link yok',
+    emptyText:'Sana link veren sayfaları ekle; link duruyor mu, dofollow mu, sayfa Google\'a açık mı hepsini tek tıkla kontrol et.',
+    footer:'Açık kaynak backlink takip aracı', notes:'Bulgular', details:'Ayrıntılar', noNotes:'Sorun yok, link beklendiği gibi.',
+    http:'HTTP durumu', finalUrl:'Son adres', canonical:'Canonical', title:'Sayfa başlığı', region:'Konum', note:'Not', link:'Bulunan link',
+    checkOne:'Bu linki kontrol et', del:'Sil', confirmDel:'Bu link listeden silinsin mi?', added:'Eklendi.', exists:'Bu link zaten listede.',
+    invalid:'Geçerli bir sayfa adresi ve hedef gir.', imported:n=>`${n} link eklendi.`, done:'Kontrol bitti.', busy:'Bir kontrol zaten çalışıyor.',
+    ago:{ now:'az önce', m:'dk önce', h:'sa önce', d:'gün önce' }, open:'Sayfayı aç',
+  },
+  en: {
+    report:'Download report', checkAll:'Check all', checking:'Checking', changes:'Changes since the last check',
+    add:'Add link', bulk:'Bulk add', search:'Search page, target or anchor…',
+    fPage:'Page that links to you', fTarget:'Target (your domain)', fExpect:'Expect', fNote:'Note', any:'any', save:'Add',
+    addHint:'A domain as target (yoursite.com) matches any page of your site. A full URL matches only that page.',
+    bulkLabel:'One link per line: page, target (comma or semicolon). You can paste from Excel too.',
+    bulkTarget:'Target to use when a line has none', bulkGo:'Add to list',
+    bulkHint:'A header row (page,target) is detected automatically.',
+    thStatus:'Status', thPage:'Page', thTarget:'Target', thRel:'rel', thAnchor:'Anchor', thHistory:'History', thChecked:'Checked',
+    total:'Total', notChecked:'Not checked', emptyTitle:'No links tracked yet',
+    emptyText:'Add the pages that link to you, then check with one click whether each link is still there, followed and indexable.',
+    footer:'Open source backlink monitor', notes:'Findings', details:'Details', noNotes:'All good, the link is as expected.',
+    http:'HTTP status', finalUrl:'Final URL', canonical:'Canonical', title:'Page title', region:'Placement', note:'Note', link:'Link found',
+    checkOne:'Check this link', del:'Delete', confirmDel:'Remove this link from the list?', added:'Added.', exists:'This link is already in the list.',
+    invalid:'Enter a valid page URL and a target.', imported:n=>`${n} links added.`, done:'Check finished.', busy:'A check is already running.',
+    ago:{ now:'just now', m:'min ago', h:'h ago', d:'d ago' }, open:'Open page',
+  },
+};
+
+const token = new URLSearchParams(location.search).get('t');
+let lang = localStorage.getItem('bm-lang') || '';
+let S = null, filter = 'all', open = new Set(), checking = new Set();
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const t = k => T[lang][k];
+
+async function api(path, opts = {}) {
+  const res = await fetch(path + (path.includes('?') ? '&' : '?') + 't=' + token, {
+    ...opts, headers: { 'Content-Type': 'application/json', 'X-Token': token, ...(opts.headers || {}) },
+  });
+  const data = res.headers.get('content-type')?.includes('json') ? await res.json() : null;
+  return { ok: res.ok, status: res.status, data };
+}
+
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
+
+function ago(iso) {
+  if (!iso) return '—';
+  const s = (Date.now() - new Date(iso)) / 1000, a = t('ago');
+  if (s < 60) return a.now;
+  if (s < 3600) return `${Math.floor(s / 60)} ${a.m}`;
+  if (s < 86400) return `${Math.floor(s / 3600)} ${a.h}`;
+  return `${Math.floor(s / 86400)} ${a.d}`;
+}
+
+function applyStatic() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v; });
+  $('q').placeholder = t('search');
+  document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
+  $('reportBtn').href = `/api/report.html?t=${token}&lang=${lang}`;
+  $('sponsor').href = lang === 'tr' ? 'https://backlinkajans.com' : 'https://backlinkajans.com/en';
+}
+
+async function load() {
+  const r = await api('/api/state' + (lang ? `?lang=${lang}` : ''));
+  if (!r.ok) return;
+  S = r.data;
+  if (!lang) { lang = S.lang; applyStatic(); }
+  $('file').textContent = S.linksFile;
+  render();
+}
+
+function healthOf(l) { return l.result ? l.result.health : 'none'; }
+
+function render() {
+  const L = S.labels;
+  const counts = { all: S.links.length, ok: 0, warn: 0, fail: 0, unknown: 0, none: 0 };
+  S.links.forEach(l => counts[healthOf(l)]++);
+  const cards = [['all', t('total')], ['ok', L.health.ok], ['warn', L.health.warn], ['fail', L.health.fail], ['unknown', L.health.unknown]];
+  $('stats').innerHTML = cards.map(([k, label]) => `<button class="stat ${k} ${filter === k ? 'on' : ''}" data-f="${k}"><span>${k === 'all' ? '' : `<i class="dot d-${k}"></i>`}${esc(label)}</span><b>${counts[k]}</b></button>`).join('');
+
+  // changes
+  const keyed = Object.fromEntries(S.links.map(l => [l.key, l]));
+  const evs = (S.events || []).filter(e => keyed[e.key]);
+  $('changes').style.display = evs.length ? 'block' : 'none';
+  $('changeList').innerHTML = evs.map(e => {
+    const l = keyed[e.key], h = healthOf(l);
+    const extra = e.type === 'rel_changed' ? ` (${esc(L.link[e.from] || e.from)} → ${esc(L.link[e.to] || e.to)})` : e.type === 'anchor_changed' ? ` ("${esc(e.from)}" → "${esc(e.to)}")` : '';
+    return `<li style="color:var(--${h === 'ok' ? 'ok' : h === 'warn' ? 'warn' : h === 'fail' ? 'fail' : 'unk'})">${esc(L.event[e.type] || e.type)}: ${esc(l.page.replace(/^https?:\/\/(www\.)?/, ''))} → ${esc(l.target)}${extra}</li>`;
+  }).join('');
+
+  const q = $('q').value.trim().toLowerCase();
+  const order = { fail: 0, warn: 1, unknown: 2, none: 3, ok: 4 };
+  const list = S.links
+    .filter(l => filter === 'all' || healthOf(l) === filter)
+    .filter(l => !q || [l.page, l.target, l.note, l.result?.link?.anchor].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => order[healthOf(a)] - order[healthOf(b)]);
+
+  $('empty').hidden = S.links.length > 0;
+  $('tableWrap').querySelector('table').style.display = S.links.length ? '' : 'none';
+
+  $('rows').innerHTML = list.map(l => {
+    const h = healthOf(l), r = l.result;
+    let host = l.page, path = '';
+    try { const u = new URL(l.page); host = u.hostname.replace(/^www\./, ''); path = decodeURI(u.pathname + u.search); } catch {}
+    const rel = r?.linkStatus ? `<span class="tag ${r.linkStatus}">${esc(L.link[r.linkStatus])}</span>` : '<span class="muted">—</span>';
+    const spark = (l.runs || []).slice(-20).map(x => `<i class="${x.health}" title="${esc(new Date(x.at).toLocaleString())}"></i>`).join('');
+    const isChecking = checking.has(l.key);
+    const row = `<tr class="row ${isChecking ? 'checking' : ''}" data-k="${esc(l.key)}">
+      <td><span class="pill p-${h}"><i class="dot d-${h}"></i>${esc(h === 'none' ? t('notChecked') : L.health[h])}</span></td>
+      <td class="page"><b>${esc(host)}</b><small>${esc(path || '/')}${l.note ? ' · ' + esc(l.note) : ''}</small></td>
+      <td class="hide-s">${esc(l.target)}${l.expect === 'any' ? ' <span class="muted">· ' + esc(t('any')) + '</span>' : ''}</td>
+      <td>${rel}</td>
+      <td class="hide-m anchor">${esc(r?.link?.anchor || '—')}</td>
+      <td class="hide-m"><div class="spark">${spark || '<span class="muted">—</span>'}</div></td>
+      <td class="hide-s muted">${esc(ago(r?.checkedAt))}</td>
+      <td><div class="acts">
+        <button class="icon ${isChecking ? 'spin' : ''}" data-act="check" title="${esc(t('checkOne'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5"/></svg></button>
+        <a class="icon hide-s" href="${esc(l.page)}" target="_blank" rel="noopener noreferrer" title="${esc(t('open'))}" data-act="open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+        <button class="icon del" data-act="del" title="${esc(t('del'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div></td></tr>`;
+    if (!open.has(l.key)) return row;
+    const notes = l.notes.length ? `<ul class="notes">${l.notes.map(n => `<li>${esc(n.text)}</li>`).join('')}</ul>` : `<p class="muted" style="margin:0">${esc(r ? t('noNotes') : t('notChecked'))}</p>`;
+    const kv = r ? [
+      [t('http'), r.httpStatus ?? '—'],
+      [t('link'), r.link?.href || '—'],
+      [t('region'), r.link ? (L.region[r.link.region] || r.link.region) : '—'],
+      [t('finalUrl'), r.finalUrl || '—'],
+      [t('canonical'), r.canonical || '—'],
+      [t('title'), r.title || '—'],
+    ] : [];
+    return row + `<tr class="detail"><td colspan="8"><div class="det"><div><h4>${esc(t('notes'))}</h4>${notes}</div><div><h4>${esc(t('details'))}</h4><dl class="kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div></div></td></tr>`;
+  }).join('');
+
+  const running = S.running;
+  $('checkAll').disabled = running || !S.links.length;
+  $('checkAll').querySelector('.lbl').textContent = running ? `${t('checking')} ${S.progress.done}/${S.progress.total}` : t('checkAll');
+  $('prog').style.width = running && S.progress.total ? `${(S.progress.done / S.progress.total) * 100}%` : '0';
+}
+
+async function startCheck(keys) {
+  const r = await api('/api/check', { method: 'POST', body: JSON.stringify({ keys }) });
+  if (r.status === 409) return toast(t('busy'));
+  (keys || S.links.map(l => l.key)).forEach(k => checking.add(k));
+  S.running = true; S.progress = { done: 0, total: (keys || S.links).length };
+  render();
+}
+
+// events
+document.addEventListener('click', async e => {
+  const f = e.target.closest('[data-f]');
+  if (f) { filter = f.dataset.f; render(); return; }
+  const lb = e.target.closest('#langSeg button');
+  if (lb) { lang = lb.dataset.l; localStorage.setItem('bm-lang', lang); $('addMsg').textContent = ''; $('importMsg').textContent = ''; applyStatic(); load(); return; }
+  const act = e.target.closest('[data-act]');
+  const row = e.target.closest('tr.row');
+  if (act && row) {
+    const key = row.dataset.k;
+    if (act.dataset.act === 'open') return;
+    e.preventDefault();
+    if (act.dataset.act === 'check') return startCheck([key]);
+    if (act.dataset.act === 'del' && confirm(t('confirmDel'))) { await api('/api/delete', { method: 'POST', body: JSON.stringify({ keys: [key] }) }); open.delete(key); load(); }
+    return;
+  }
+  if (row) { const k = row.dataset.k; open.has(k) ? open.delete(k) : open.add(k); render(); }
+});
+$('q').addEventListener('input', () => render());
+$('checkAll').onclick = () => startCheck(null);
+const togglePanel = id => { ['addPanel', 'importPanel'].forEach(p => $(p).classList.toggle('open', p === id && !$(p).classList.contains('open'))); };
+$('addBtn').onclick = () => { togglePanel('addPanel'); $('addForm').page.focus(); };
+$('emptyAdd').onclick = () => { $('addPanel').classList.add('open'); $('addForm').page.focus(); };
+$('importBtn').onclick = () => togglePanel('importPanel');
+
+$('addForm').onsubmit = async e => {
+  e.preventDefault();
+  const fd = Object.fromEntries(new FormData(e.target));
+  const r = await api('/api/links', { method: 'POST', body: JSON.stringify(fd) });
+  const msg = $('addMsg');
+  if (r.ok) {
+    msg.className = 'msg ok'; msg.textContent = t('added');
+    localStorage.setItem('bm-target', fd.target);
+    e.target.page.value = ''; e.target.note.value = ''; e.target.page.focus();
+    await load(); startCheck([r.data.key]);
+  } else { msg.className = 'msg err'; msg.textContent = r.status === 409 ? t('exists') : t('invalid'); }
+};
+$('importGo').onclick = async () => {
+  const r = await api('/api/import', { method: 'POST', body: JSON.stringify({ text: $('importText').value, target: $('importTarget').value }) });
+  const msg = $('importMsg');
+  msg.className = 'msg ' + (r.ok ? 'ok' : 'err');
+  msg.textContent = r.ok ? t('imported')(r.data.added) : t('invalid');
+  if (r.ok && r.data.added) { $('importText').value = ''; load(); }
+};
+
+const es = new EventSource(`/api/events?t=${token}`);
+es.addEventListener('result', ev => { const d = JSON.parse(ev.data); checking.delete(d.key); S.progress = { done: d.done, total: d.total }; load(); });
+es.addEventListener('done', () => { checking.clear(); load(); toast(t('done')); });
+
+lang = lang || '';
+(async () => {
+  if (lang) applyStatic();
+  await load();
+  const savedTarget = localStorage.getItem('bm-target');
+  if (savedTarget) { $('addForm').target.value = savedTarget; $('importTarget').value = savedTarget; }
+})();
+</script>
+</body>
+</html>
