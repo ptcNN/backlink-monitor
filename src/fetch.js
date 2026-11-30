@@ -2,7 +2,7 @@
 
 const DEFAULT_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-const BOT_UA = 'backlink-monitor/0.1 (+https://github.com/backlinkajans/backlink-monitor)';
+const BOT_UA = 'backlink-monitor/0.1 (+https://github.com/ptcNN/backlink-monitor)';
 const MAX_BYTES = 6 * 1024 * 1024;
 
 async function readBody(res) {

@@ -36,7 +36,7 @@ Want Turkish reports? **Settings → Secrets and variables → Actions → Varia
 Check one page:
 
 ```bash
-npx github:backlinkajans/backlink-monitor check https://news-site.com/article yoursite.com
+npx github:ptcNN/backlink-monitor check https://news-site.com/article yoursite.com
 ```
 
 ```
@@ -47,7 +47,7 @@ npx github:backlinkajans/backlink-monitor check https://news-site.com/article yo
 Check a whole list and keep history:
 
 ```bash
-npx github:backlinkajans/backlink-monitor run links.csv --html report.html
+npx github:ptcNN/backlink-monitor run links.csv --html report.html
 ```
 
 | Option | |

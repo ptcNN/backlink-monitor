@@ -13,7 +13,7 @@
   "keywords": ["backlink", "seo", "link-checker", "nofollow", "dofollow", "link-monitoring", "backlink-checker", "github-actions"],
   "license": "MIT",
   "author": "BacklinkAjans (https://backlinkajans.com)",
-  "homepage": "https://github.com/backlinkajans/backlink-monitor#readme",
-  "repository": { "type": "git", "url": "git+https://github.com/backlinkajans/backlink-monitor.git" },
-  "bugs": { "url": "https://github.com/backlinkajans/backlink-monitor/issues" }
+  "homepage": "https://github.com/ptcNN/backlink-monitor#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/ptcNN/backlink-monitor.git" },
+  "bugs": { "url": "https://github.com/ptcNN/backlink-monitor/issues" }
 }

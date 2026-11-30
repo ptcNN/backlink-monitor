@@ -2,7 +2,7 @@ import { messages, describeIssue } from './i18n.js';
 
 const ORDER = { fail: 0, warn: 1, unknown: 2, ok: 3 };
 const ICON = { ok: '🟢', warn: '🟡', fail: '🔴', unknown: '⚪' };
-const PROJECT_URL = 'https://github.com/backlinkajans/backlink-monitor';
+const PROJECT_URL = 'https://github.com/ptcNN/backlink-monitor';
 const SPONSOR = { tr: 'https://backlinkajans.com', en: 'https://backlinkajans.com/en' };
 
 export function summarize(results) {

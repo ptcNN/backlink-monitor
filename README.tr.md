@@ -38,7 +38,7 @@ Raporları Türkçe almak için: **Settings → Secrets and variables → Action
 Tek sayfa kontrolü:
 
 ```bash
-npx github:backlinkajans/backlink-monitor check https://haber-sitesi.com/yazi siteniz.com --lang tr
+npx github:ptcNN/backlink-monitor check https://haber-sitesi.com/yazi siteniz.com --lang tr
 ```
 
 ```
@@ -49,7 +49,7 @@ npx github:backlinkajans/backlink-monitor check https://haber-sitesi.com/yazi si
 Liste kontrolü ve geçmiş:
 
 ```bash
-npx github:backlinkajans/backlink-monitor run links.csv --html rapor.html --lang tr
+npx github:ptcNN/backlink-monitor run links.csv --html rapor.html --lang tr
 ```
 
 | Seçenek | |
