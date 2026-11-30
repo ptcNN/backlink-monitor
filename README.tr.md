@@ -10,7 +10,7 @@
 ![Bağımlılık](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-0-10b981.svg)
 ![GitHub Actions](https://img.shields.io/badge/%C3%A7al%C4%B1%C5%9F%C4%B1r-GitHub%20Actions-1c1917.svg?logo=githubactions&logoColor=white)
 
-**[Hızlı başlangıç](#-3-dakikada-takibe-başla)** · **[Komut satırı](#-komut-satırı)** · **[Durumlar](#-durumların-anlamı)** · **[English](README.md)**
+**[Hızlı başlangıç](#-3-dakikada-takibe-başla)** · **[GitHub Action](#-kendi-repona-ekle-github-action)** · **[Komut satırı](#-komut-satırı)** · **[Durumlar](#-durumların-anlamı)** · **[English](README.md)**
 
 </div>
 
@@ -38,6 +38,8 @@ Tanıtım yazısı aldın, linkin yayına girdi ve işine döndün. Altı ay son
 
 ## 🚀 3 dakikada takibe başla
 
+Henüz bir repon yok mu? Şablondan başla:
+
 1. **[Use this template](https://github.com/ptcNN/backlink-monitor/generate)** → **Create a new repository** düğmesine bas. Depoyu gizli (private) yapabilirsin.
 2. Yeni deponda `links.csv` dosyasını aç, ✏️ simgesine tıkla ve kendi linklerini yaz:
 
@@ -64,6 +66,57 @@ Raporun `data/report.md` dosyasında durur. Bir şey değişince `backlink-alert
 
 > [!TIP]
 > Raporlar Türkçe olsun: **Settings → Secrets and variables → Actions → Variables** bölümünde `BACKLINK_MONITOR_LANG` = `tr` değişkenini ekle.
+
+## ⚡ Kendi repona ekle (GitHub Action)
+
+Siten için zaten bir repon var mı? İçine `links.csv` ekle ve `.github/workflows/backlinks.yml` dosyasını oluştur:
+
+```yaml
+name: Backlinks
+on:
+  schedule:
+    - cron: '17 6 * * *'   # her gün
+  workflow_dispatch:
+
+permissions:
+  contents: write   # geçmişi ve raporu kaydet
+  issues: write     # değişiklik olunca issue aç
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ptcNN/backlink-monitor@v1
+        with:
+          links: links.csv
+          lang: tr
+```
+
+<details>
+<summary><b>Girdiler ve çıktılar</b></summary>
+
+| Girdi | Varsayılan | |
+|---|---|---|
+| `links` | `links.csv` | Linklerin bulunduğu CSV ya da JSON dosyası |
+| `target` | | Dosyada hedef sütunu yoksa kullanılacak alan adı |
+| `lang` | `en` | Rapor dili: `en` ya da `tr` |
+| `data-dir` | `data` | `history.json`, `report.md` ve `report.html` klasörü |
+| `create-issue` | `true` | Değişiklik olunca issue aç |
+| `issue-label` | `backlink-alert` | Uyarı issue'larının etiketi |
+| `commit` | `true` | Geçmişi ve raporu repoya kaydet |
+| `fail-on` | `never` | `lost` (yeni sorun) ya da `problem` (herhangi bir kırık link) olunca işi başarısız say |
+| `concurrency` | `4` | Paralel istek sayısı |
+
+| Çıktı | |
+|---|---|
+| `total`, `ok`, `warn`, `fail`, `unknown` | Duruma göre sayılar |
+| `changes`, `alerts` | Son çalışmadan bu yana değişiklik ve uyarı sayısı |
+| `report` | Markdown raporun yolu |
+
+Issue yerine Slack ya da Discord mesajı mı istiyorsun? `create-issue: false` yap ve sonraki adımda çıktıları kullan.
+
+</details>
 
 ## 💻 Komut satırı
 

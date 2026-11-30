@@ -1,6 +1,9 @@
 # Checks every link in links.csv once a day, keeps the history in data/,
 # writes data/report.md and opens a GitHub issue when something changes
 # (GitHub emails you about new issues, so you get notified for free).
+#
+# In your own repository you can use the published action instead of "./":
+#   uses: ptcNN/backlink-monitor@v1
 name: Backlink monitor
 
 on:
@@ -26,45 +29,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      - uses: ./
         with:
-          node-version: 24
-
-      - name: Check links
-        env:
+          links: links.csv
           # Set a repository variable BACKLINK_MONITOR_LANG=tr for Turkish reports.
-          BACKLINK_MONITOR_LANG: ${{ vars.BACKLINK_MONITOR_LANG || 'en' }}
-        run: |
-          node src/cli.js run links.csv \
-            --history data/history.json \
-            --markdown data/report.md \
-            --html data/report.html \
-            --alerts data/alerts.md \
-            --quiet
-          cat data/report.md >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Open an issue when something changed
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ -f data/alerts.md ]; then
-            gh label create backlink-alert --color B91C1C --description "Backlink monitor alert" 2>/dev/null || true
-            gh issue create \
-              --title "Backlink alert $(date -u +%Y-%m-%d)" \
-              --label backlink-alert \
-              --body-file data/alerts.md
-            rm data/alerts.md
-          fi
-
-      - name: Save history and report
-        run: |
-          git config user.name "backlink-monitor"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
-          if git diff --cached --quiet; then
-            echo "Nothing to commit"
-          else
-            git commit -m "Backlink check $(date -u +%Y-%m-%d) [skip ci]"
-            git pull --rebase --autostash || true
-            git push
-          fi
+          lang: ${{ vars.BACKLINK_MONITOR_LANG || 'en' }}

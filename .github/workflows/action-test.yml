@@ -1,0 +1,36 @@
+# Runs the action itself against the demo links, without opening issues or committing.
+name: Action test
+
+on:
+  push:
+    branches: [main]
+    paths: ['action.yml', 'src/**', '.github/workflows/action-test.yml']
+  pull_request:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: monitor
+        uses: ./
+        with:
+          links: links.csv
+          data-dir: ${{ runner.temp }}/backlink-monitor
+          create-issue: 'false'
+          commit: 'false'
+
+      - name: Check outputs
+        env:
+          TOTAL: ${{ steps.monitor.outputs.total }}
+          OK: ${{ steps.monitor.outputs.ok }}
+          REPORT: ${{ steps.monitor.outputs.report }}
+        run: |
+          echo "total=$TOTAL ok=$OK report=$REPORT"
+          test "$TOTAL" -ge 1
+          test -s "$REPORT"

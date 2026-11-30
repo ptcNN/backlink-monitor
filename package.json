@@ -1,6 +1,6 @@
 {
   "name": "backlink-monitor",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Check and track your backlinks: is the link still there, dofollow or nofollow, is the page indexable? Zero dependencies, runs free on GitHub Actions.",
   "type": "module",
   "bin": { "backlink-monitor": "src/cli.js" },

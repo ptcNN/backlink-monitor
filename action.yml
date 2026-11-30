@@ -1,0 +1,146 @@
+name: Backlink Monitor
+description: Daily backlink checks. Alerts when a link is removed, turns nofollow, or the page goes noindex.
+author: BacklinkAjans
+branding:
+  icon: link
+  color: green
+
+inputs:
+  links:
+    description: CSV or JSON file with the links to check (columns page,target[,expect,note])
+    required: false
+    default: links.csv
+  target:
+    description: Default target domain when the file has no target column
+    required: false
+    default: ''
+  lang:
+    description: Report language, en or tr
+    required: false
+    default: en
+  data-dir:
+    description: Folder for history.json and the reports
+    required: false
+    default: data
+  create-issue:
+    description: Open an issue when something changes (GitHub emails you about it)
+    required: false
+    default: 'true'
+  issue-label:
+    description: Label for alert issues
+    required: false
+    default: backlink-alert
+  commit:
+    description: Commit the history and the report back to the repository
+    required: false
+    default: 'true'
+  fail-on:
+    description: 'Fail the job on: lost (new problems), problem (any broken link) or never'
+    required: false
+    default: never
+  concurrency:
+    description: Parallel requests (never two at once to the same site)
+    required: false
+    default: '4'
+  github-token:
+    description: Token used to open issues
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  total:
+    description: Number of links checked
+    value: ${{ steps.check.outputs.total }}
+  ok:
+    description: Healthy links
+    value: ${{ steps.check.outputs.ok }}
+  warn:
+    description: Links with a warning (nofollow, noindex, canonical...)
+    value: ${{ steps.check.outputs.warn }}
+  fail:
+    description: Broken links (removed link or page)
+    value: ${{ steps.check.outputs.fail }}
+  unknown:
+    description: Pages that could not be read this time
+    value: ${{ steps.check.outputs.unknown }}
+  changes:
+    description: Number of changes since the previous run
+    value: ${{ steps.check.outputs.changes }}
+  alerts:
+    description: Number of changes worth an alert
+    value: ${{ steps.check.outputs.alerts }}
+  report:
+    description: Path of the Markdown report
+    value: ${{ steps.check.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+
+    - id: check
+      shell: bash
+      env:
+        BM_LINKS: ${{ inputs.links }}
+        BM_TARGET: ${{ inputs.target }}
+        BM_LANG: ${{ inputs.lang }}
+        BM_DIR: ${{ inputs.data-dir }}
+        BM_CONCURRENCY: ${{ inputs.concurrency }}
+      run: |
+        args=(run "$BM_LINKS"
+          --history "$BM_DIR/history.json"
+          --markdown "$BM_DIR/report.md"
+          --html "$BM_DIR/report.html"
+          --alerts "$BM_DIR/alerts.md"
+          --lang "$BM_LANG"
+          --concurrency "$BM_CONCURRENCY"
+          --quiet)
+        if [ -n "$BM_TARGET" ]; then args+=(--target "$BM_TARGET"); fi
+        node "$GITHUB_ACTION_PATH/src/cli.js" "${args[@]}"
+        echo "report=$BM_DIR/report.md" >> "$GITHUB_OUTPUT"
+        cat "$BM_DIR/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+    - if: inputs.create-issue == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        BM_DIR: ${{ inputs.data-dir }}
+        BM_LABEL: ${{ inputs.issue-label }}
+      run: |
+        if [ -f "$BM_DIR/alerts.md" ]; then
+          gh label create "$BM_LABEL" --color B91C1C --description "Backlink monitor alert" 2>/dev/null || true
+          gh issue create --title "Backlink alert $(date -u +%Y-%m-%d)" --label "$BM_LABEL" --body-file "$BM_DIR/alerts.md"
+        fi
+
+    - shell: bash
+      env:
+        BM_DIR: ${{ inputs.data-dir }}
+      run: rm -f "$BM_DIR/alerts.md"
+
+    - if: inputs.commit == 'true'
+      shell: bash
+      env:
+        BM_DIR: ${{ inputs.data-dir }}
+      run: |
+        git config user.name "backlink-monitor"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add "$BM_DIR"
+        if git diff --cached --quiet; then
+          echo "Nothing to commit"
+        else
+          git commit -m "Backlink check $(date -u +%Y-%m-%d) [skip ci]"
+          git pull --rebase --autostash || true
+          git push
+        fi
+
+    - if: inputs.fail-on != 'never'
+      shell: bash
+      env:
+        BM_FAIL_ON: ${{ inputs.fail-on }}
+        BM_FAIL: ${{ steps.check.outputs.fail }}
+        BM_LOST: ${{ steps.check.outputs.lost }}
+      run: |
+        if [ "$BM_FAIL_ON" = "problem" ] && [ "${BM_FAIL:-0}" -gt 0 ]; then echo "::error::$BM_FAIL broken backlink(s)"; exit 1; fi
+        if [ "$BM_FAIL_ON" = "lost" ] && [ "${BM_LOST:-0}" -gt 0 ]; then echo "::error::$BM_LOST new backlink problem(s)"; exit 1; fi

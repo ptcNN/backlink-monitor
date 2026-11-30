@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { writeFile, rm, mkdir } from 'node:fs/promises';
+import { writeFile, appendFile, rm, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { checkLink, checkAll } from './check.js';
 import { loadLinks } from './input.js';
@@ -130,6 +130,15 @@ async function main() {
     if (events.length) {
       console.log(`\n${m.ui.changes}:`);
       for (const e of events) console.log(`  - ${eventLine(m, e)}`);
+    }
+
+    if (process.env.GITHUB_OUTPUT) {
+      const lost = events.filter(e => e.type === 'lost' || e.type === 'new_problem').length;
+      const lines = [
+        `total=${s.total}`, `ok=${s.ok}`, `warn=${s.warn}`, `fail=${s.fail}`, `unknown=${s.unknown}`,
+        `changes=${events.length}`, `alerts=${alerts.length}`, `lost=${lost}`,
+      ];
+      await appendFile(process.env.GITHUB_OUTPUT, lines.join('\n') + '\n', 'utf8');
     }
 
     const failOn = values['fail-on'];

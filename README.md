@@ -10,7 +10,7 @@
 ![Dependencies](https://img.shields.io/badge/dependencies-0-10b981.svg)
 ![Runs on GitHub Actions](https://img.shields.io/badge/runs%20on-GitHub%20Actions-1c1917.svg?logo=githubactions&logoColor=white)
 
-**[Quick start](#-track-your-links-in-3-minutes)** · **[Command line](#-command-line)** · **[Statuses](#-what-the-statuses-mean)** · **[Türkçe](README.tr.md)**
+**[Quick start](#-track-your-links-in-3-minutes)** · **[GitHub Action](#-add-it-to-any-repository-github-action)** · **[Command line](#-command-line)** · **[Statuses](#-what-the-statuses-mean)** · **[Türkçe](README.tr.md)**
 
 </div>
 
@@ -38,6 +38,8 @@ You paid for a guest post, got a link, and moved on. Six months later the articl
 
 ## 🚀 Track your links in 3 minutes
 
+No repository yet? Start from the template:
+
 1. Click **[Use this template](https://github.com/ptcNN/backlink-monitor/generate)** → **Create a new repository**. Private is fine.
 2. In your new repository, open `links.csv`, click ✏️ and put in your own links:
 
@@ -62,6 +64,56 @@ Your report lives in `data/report.md`. When something changes you get an issue l
 
 > [!TIP]
 > Want Turkish reports? Go to **Settings → Secrets and variables → Actions → Variables** and add `BACKLINK_MONITOR_LANG` = `tr`.
+
+## ⚡ Add it to any repository (GitHub Action)
+
+Already have a repository for your site? Add `links.csv` to it and create `.github/workflows/backlinks.yml`:
+
+```yaml
+name: Backlinks
+on:
+  schedule:
+    - cron: '17 6 * * *'   # every day
+  workflow_dispatch:
+
+permissions:
+  contents: write   # save history and report
+  issues: write     # open an issue when something changes
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ptcNN/backlink-monitor@v1
+        with:
+          links: links.csv
+```
+
+<details>
+<summary><b>Inputs and outputs</b></summary>
+
+| Input | Default | |
+|---|---|---|
+| `links` | `links.csv` | CSV or JSON file with your links |
+| `target` | | Default target domain when the file has no `target` column |
+| `lang` | `en` | Report language: `en` or `tr` |
+| `data-dir` | `data` | Folder for `history.json`, `report.md` and `report.html` |
+| `create-issue` | `true` | Open an issue when something changes |
+| `issue-label` | `backlink-alert` | Label of the alert issues |
+| `commit` | `true` | Commit history and report back to the repository |
+| `fail-on` | `never` | Fail the job on `lost` (new problems) or `problem` (any broken link) |
+| `concurrency` | `4` | Parallel requests |
+
+| Output | |
+|---|---|
+| `total`, `ok`, `warn`, `fail`, `unknown` | Counts per status |
+| `changes`, `alerts` | Changes since the last run, and how many of them are alerts |
+| `report` | Path of the Markdown report |
+
+Want a Slack or Discord message instead of an issue? Set `create-issue: false` and use the outputs in your next step.
+
+</details>
 
 ## 💻 Command line
 
