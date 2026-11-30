@@ -46,6 +46,10 @@ npx github:ptcNN/backlink-monitor ui
 
 <img src="assets/ui.png" alt="backlink-monitor local interface with healthy, warning, broken and unreadable links" width="100%">
 
+> [!NOTE]
+> **Windows PowerShell** says *"running scripts is disabled"*? Type `npx.cmd` instead of `npx`:
+> `npx.cmd github:ptcNN/backlink-monitor ui`
+
 Run it in any folder: it uses `links.csv` there (or creates it). The same file works with the command line and the daily GitHub check below, so you can start on your computer and move to automatic tracking later.
 
 ## 🚀 Track your links in 3 minutes

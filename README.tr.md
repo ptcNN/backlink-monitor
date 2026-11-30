@@ -46,6 +46,10 @@ npx github:ptcNN/backlink-monitor ui
 
 <img src="assets/ui-tr.png" alt="Sağlam, dikkat, sorunlu ve okunamayan linklerin göründüğü backlink-monitor yerel arayüzü" width="100%">
 
+> [!NOTE]
+> **Windows PowerShell** *"running scripts is disabled"* hatası mı veriyor? `npx` yerine `npx.cmd` yaz:
+> `npx.cmd github:ptcNN/backlink-monitor ui --lang tr`
+
 Hangi klasörde çalıştırırsan oradaki `links.csv` dosyasını kullanır (yoksa oluşturur). Aynı dosya komut satırıyla ve aşağıdaki günlük GitHub kontrolüyle de çalışır. Bilgisayarında başlayıp sonra otomatik takibe geçebilirsin.
 
 ## 🚀 3 dakikada takibe başla
