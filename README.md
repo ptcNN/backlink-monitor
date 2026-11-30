@@ -6,7 +6,7 @@
 
 [![Tests](https://github.com/ptcNN/backlink-monitor/actions/workflows/test.yml/badge.svg)](https://github.com/ptcNN/backlink-monitor/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
-![Node](https://img.shields.io/badge/node-%E2%89%A518-1c1917.svg)
+![Node](https://img.shields.io/badge/node-%E2%89%A520-1c1917.svg)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-10b981.svg)
 ![Runs on GitHub Actions](https://img.shields.io/badge/runs%20on-GitHub%20Actions-1c1917.svg?logo=githubactions&logoColor=white)
 
@@ -65,7 +65,7 @@ Your report lives in `data/report.md`. When something changes you get an issue l
 
 ## 💻 Command line
 
-No install needed, only [Node.js](https://nodejs.org) 18 or newer.
+No install needed, only [Node.js](https://nodejs.org) 20 or newer.
 
 <img src="assets/terminal.svg" alt="Terminal output of backlink-monitor run" width="100%">
 

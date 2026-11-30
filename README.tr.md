@@ -6,7 +6,7 @@
 
 [![Tests](https://github.com/ptcNN/backlink-monitor/actions/workflows/test.yml/badge.svg)](https://github.com/ptcNN/backlink-monitor/actions/workflows/test.yml)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-10b981.svg)](LICENSE)
-![Node](https://img.shields.io/badge/node-%E2%89%A518-1c1917.svg)
+![Node](https://img.shields.io/badge/node-%E2%89%A520-1c1917.svg)
 ![Bağımlılık](https://img.shields.io/badge/ba%C4%9F%C4%B1ml%C4%B1l%C4%B1k-0-10b981.svg)
 ![GitHub Actions](https://img.shields.io/badge/%C3%A7al%C4%B1%C5%9F%C4%B1r-GitHub%20Actions-1c1917.svg?logo=githubactions&logoColor=white)
 
@@ -67,7 +67,7 @@ Raporun `data/report.md` dosyasında durur. Bir şey değişince `backlink-alert
 
 ## 💻 Komut satırı
 
-Kurulum gerekmez, yalnızca [Node.js](https://nodejs.org) 18 ya da üstü yeter.
+Kurulum gerekmez, yalnızca [Node.js](https://nodejs.org) 20 ya da üstü yeter.
 
 <img src="assets/terminal-tr.svg" alt="backlink-monitor run komutunun terminal çıktısı" width="100%">
 

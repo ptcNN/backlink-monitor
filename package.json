@@ -6,7 +6,7 @@
   "bin": { "backlink-monitor": "src/cli.js" },
   "exports": "./src/index.js",
   "files": ["src", "README.md", "README.tr.md", "LICENSE"],
-  "engines": { "node": ">=18.17" },
+  "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test"
   },
