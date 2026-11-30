@@ -1,0 +1,4 @@
+node_modules/
+.backlink-monitor/
+*.log
+.DS_Store

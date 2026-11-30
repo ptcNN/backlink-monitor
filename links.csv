@@ -1,0 +1,3 @@
+page,target,expect,note
+https://kimolog.com/teknoloji/yigit-aksut-kimdir,backlinkajans.com,dofollow,Demo - replace with your own links
+https://en.wikipedia.org/wiki/Node.js,nodejs.org,any,Demo - a nofollow link that is expected
