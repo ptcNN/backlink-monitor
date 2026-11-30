@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="546" viewBox="0 0 1000 546" role="img" aria-label="backlink-monitor terminal output">
+  <rect width="1000" height="546" rx="16" fill="#0c0a09"/>
+  <rect width="1000" height="48" rx="16" fill="#1c1917"/><rect y="32" width="1000" height="16" fill="#1c1917"/>
+  <circle cx="28" cy="24" r="7" fill="#f87171"/><circle cx="52" cy="24" r="7" fill="#fbbf24"/><circle cx="76" cy="24" r="7" fill="#34d399"/>
+  <text x="500" y="29" text-anchor="middle" font-size="13" fill="#78716c" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">terminal</text>
+  <g font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="15.5">
+    <text x="32" y="104" fill="#34d399">$</text><text x="52" y="104" fill="#fafaf9">npx github:ptcNN/backlink-monitor run links.csv --lang tr</text>
+    <text x="32" y="138" fill="#a8a29e">Kontrol ediliyor: 4</text>
+    <text x="32" y="172"><tspan fill="#78716c">[1/4] </tspan><tspan fill="#34d399">● Sağlam</tspan><tspan fill="#fafaf9">  https://haber-sitesi.com/inceleme</tspan></text>
+    <text x="72" y="196" fill="#a8a29e">→ siteniz.com  [dofollow]  &quot;en iyi koşu ayakkabısı&quot;</text>
+    <text x="32" y="230"><tspan fill="#78716c">[2/4] </tspan><tspan fill="#fb923c">● Dikkat</tspan><tspan fill="#fafaf9">  https://blog.ornek/en-iyi-araclar</tspan></text>
+    <text x="72" y="254" fill="#a8a29e">→ siteniz.com  [sponsored]  &quot;SiteAdı&quot;</text>
+    <text x="86" y="278" fill="#78716c">· Link takipsiz: sponsored</text>
+    <text x="32" y="312"><tspan fill="#78716c">[3/4] </tspan><tspan fill="#f87171">● Sorunlu</tspan><tspan fill="#fafaf9">  https://dergi.ornek/rehber</tspan></text>
+    <text x="72" y="336" fill="#a8a29e">→ siteniz.com  [link yok]</text>
+    <text x="86" y="360" fill="#78716c">· Link sayfada bulunamadı</text>
+    <text x="32" y="394"><tspan fill="#78716c">[4/4] </tspan><tspan fill="#94a3b8">● Okunamadı</tspan><tspan fill="#fafaf9">  https://korumali.ornek/yazi</tspan></text>
+    <text x="72" y="418" fill="#a8a29e">→ siteniz.com</text>
+    <text x="86" y="442" fill="#78716c">· Bot koruması (Cloudflare vb.) — tekrar denenecek</text>
+    <text x="32" y="482" fill="#fafaf9">Bitti — Toplam: 4 · Sağlam 1 · Dikkat 1 · Sorunlu 1 · Okunamadı 1</text>
+    <text x="32" y="510" fill="#f87171">  - LİNK KAYBI: dergi.ornek/rehber → siteniz.com</text>
+  </g>
+</svg>

@@ -1,20 +1,45 @@
-# backlink-monitor
+<div align="center">
 
-**Know the day a backlink disappears.** `backlink-monitor` checks the pages that link to you and tells you if the link is still there, whether it is dofollow or nofollow, and whether Google can index the page. It runs **free on GitHub Actions** and opens an issue (which GitHub emails you) when something changes.
+<img src="assets/banner.svg" alt="backlink-monitor — Know the day a backlink disappears" width="100%">
 
-[Türkçe README](README.tr.md)
+<br>
 
-- Zero dependencies, one small Node.js tool (Node 18+)
-- Detects `nofollow`, `sponsored`, `ugc` and page-level `<meta name="robots" content="nofollow">` / `X-Robots-Tag`
-- Flags `noindex` pages, canonicals that point elsewhere, removed pages, soft 404s and pages that redirect to the home page
-- Shows the anchor text and where the link sits (article body, footer, sidebar, menu)
-- **No false alarms from bot protection:** Cloudflare challenge pages and 403/429 answers are reported as *unreadable*, never as *link lost*
-- Keeps a history and only alerts on **changes** (lost, recovered, dofollow → nofollow, noindex added, anchor changed)
+[![Tests](https://github.com/ptcNN/backlink-monitor/actions/workflows/test.yml/badge.svg)](https://github.com/ptcNN/backlink-monitor/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
+![Node](https://img.shields.io/badge/node-%E2%89%A518-1c1917.svg)
+![Dependencies](https://img.shields.io/badge/dependencies-0-10b981.svg)
+![Runs on GitHub Actions](https://img.shields.io/badge/runs%20on-GitHub%20Actions-1c1917.svg?logo=githubactions&logoColor=white)
 
-## Track your links daily (no server, no coding)
+**[Quick start](#-track-your-links-in-3-minutes)** · **[Command line](#-command-line)** · **[Statuses](#-what-the-statuses-mean)** · **[Türkçe](README.tr.md)**
 
-1. Click **Use this template → Create a new repository** at the top of this page. Make it private if you like.
-2. Open `links.csv` in your new repository, click the pencil icon and replace the demo rows with your own links:
+</div>
+
+---
+
+You paid for a guest post, got a link, and moved on. Six months later the article is gone, the link became `nofollow`, or the page was quietly set to `noindex`. Nobody tells you.
+
+**backlink-monitor** checks every page that links to you, every day, and opens an issue the moment something changes. GitHub emails you about it. No server, no subscription, no code.
+
+<img src="assets/how-it-works.svg" alt="How it works: add links to links.csv, GitHub Actions checks daily, you get an issue and an e-mail when something changes" width="100%">
+
+## ✨ What it catches
+
+| | |
+|---|---|
+| 🔗 **Link removed** | The page is up but your link is not there anymore |
+| 🗑️ **Page removed** | 404 / 410, soft 404 ("page not found" with a 200), or the article redirects to the home page |
+| 🚫 **Link not followed** | `nofollow`, `sponsored`, `ugc`, or a page-wide `<meta name="robots" content="nofollow">` / `X-Robots-Tag` |
+| 👻 **Page hidden from Google** | `noindex`, or a canonical that points to another page |
+| 🎯 **Wrong target** | The link goes to a different URL than the one you paid for |
+| 📍 **Weak placement** | The link sits in the footer, sidebar or menu instead of the article |
+| ✏️ **Anchor changed** | Someone edited your anchor text |
+
+**No false alarms.** Cloudflare challenges, 403 and 429 answers are reported as *unreadable* and retried. They never count as a lost link. Alerts are sent only when something **changes**, and you get a "recovered" note when a problem is fixed.
+
+## 🚀 Track your links in 3 minutes
+
+1. Click **[Use this template](https://github.com/ptcNN/backlink-monitor/generate)** → **Create a new repository**. Private is fine.
+2. In your new repository, open `links.csv`, click ✏️ and put in your own links:
 
    ```csv
    page,target,expect,note
@@ -22,74 +47,94 @@
    https://blog.example/review,https://yoursite.com/product/,any,Review
    ```
 
-   - `page` – the page that links to you
-   - `target` – your domain (`yoursite.com`, any page of it counts) or an exact URL
-   - `expect` – `dofollow` (default: a nofollow link is a warning) or `any`
-   - `note` – optional, for yourself
-3. Commit. The check runs right away and then every day. Open **Actions** to watch it.
-4. Your report is at `data/report.md` in the repository. When something changes you get a new issue labelled `backlink-alert`, and GitHub emails you.
+   | Column | |
+   |---|---|
+   | `page` | The page that links to you |
+   | `target` | Your domain (`yoursite.com`: any page of it counts) or an exact URL |
+   | `expect` | `dofollow` (default: a nofollow link is a warning) or `any` |
+   | `note` | Optional, for yourself |
 
-Want Turkish reports? **Settings → Secrets and variables → Actions → Variables → New variable**: `BACKLINK_MONITOR_LANG` = `tr`.
+3. **Commit changes.** The first check starts right away and then runs every day. Open the **Actions** tab to watch it.
 
-## Command line
+Your report lives in `data/report.md`. When something changes you get an issue labelled `backlink-alert`:
 
-Check one page:
+<img src="assets/report.png" alt="Example backlink report with healthy, warning, broken and unreadable links" width="100%">
+
+> [!TIP]
+> Want Turkish reports? Go to **Settings → Secrets and variables → Actions → Variables** and add `BACKLINK_MONITOR_LANG` = `tr`.
+
+## 💻 Command line
+
+No install needed, only [Node.js](https://nodejs.org) 18 or newer.
+
+<img src="assets/terminal.svg" alt="Terminal output of backlink-monitor run" width="100%">
 
 ```bash
+# one page
 npx github:ptcNN/backlink-monitor check https://news-site.com/article yoursite.com
-```
 
-```
-● Healthy  https://news-site.com/article
-   → yoursite.com  [dofollow]  "your anchor text"
-```
-
-Check a whole list and keep history:
-
-```bash
+# a whole list, with history and an HTML report
 npx github:ptcNN/backlink-monitor run links.csv --html report.html
 ```
+
+<details>
+<summary><b>All options</b></summary>
 
 | Option | |
 |---|---|
 | `--target <domain>` | Default target when the file has no `target` column |
 | `--history <file>` | History file (default `.backlink-monitor/history.json`) |
-| `--html` / `--markdown` / `--json <file>` | Write reports |
+| `--html <file>` | Write an HTML report |
+| `--markdown <file>` | Write a Markdown report |
+| `--json <file>` | Write raw results as JSON |
 | `--alerts <file>` | Write a Markdown alert only when something changed |
 | `--lang tr\|en` | Report language |
 | `--concurrency <n>` | Parallel requests (default 4, never two at once to the same site) |
+| `--timeout <ms>` | Per-request timeout (default 15000) |
 | `--fail-on lost\|problem` | Exit with code 1, handy in CI |
 
-Input can be CSV (comma, semicolon or tab), JSON (`[{ "page": "...", "target": "..." }]`) or a plain list of URLs with `--target`.
+Input can be CSV (comma, semicolon or tab), JSON (`[{ "page": "...", "target": "..." }]`) or a plain list of URLs together with `--target`.
 
-## What the statuses mean
+</details>
 
-| Status | Meaning |
-|---|---|
-| 🟢 Healthy | The link is there and is what you expect |
-| 🟡 Warning | The link is there but worth less: nofollow/sponsored/ugc, noindex page, canonical to another page, or links to a different URL than expected |
-| 🔴 Broken | The page was removed (404/410, soft 404, redirect to home) or the link is gone |
-| ⚪ Unreadable | Bot protection or a timeout. It is retried next time and never counted as a lost link |
-
-## Use it as a library
+<details>
+<summary><b>Use it as a library</b></summary>
 
 ```js
 import { checkLink } from 'backlink-monitor';
 
 const r = await checkLink({ page: 'https://news-site.com/article', target: 'yoursite.com' });
-console.log(r.health, r.linkStatus, r.link?.anchor);
+console.log(r.health);      // 'ok' | 'warn' | 'fail' | 'unknown'
+console.log(r.linkStatus);  // 'dofollow' | 'nofollow' | 'sponsored' | 'ugc' | 'meta-nofollow' | 'missing' | 'wrong-url'
+console.log(r.link?.anchor, r.link?.region, r.noindex, r.canonicalStatus);
 ```
 
-## Limits
+</details>
 
-- Pages are read like a browser would read the raw HTML; links added later by JavaScript are not seen.
-- Some sites block every automated request. They stay *unreadable*; check them by hand.
-- It does not check whether Google has indexed the page (that needs a search API key).
+## 🚦 What the statuses mean
 
-## Contributing
+| Status | Meaning |
+|---|---|
+| 🟢 **Healthy** | The link is there and is what you expect |
+| 🟡 **Warning** | The link is there but worth less: nofollow / sponsored / ugc, a noindex page, a canonical to another page, or a different URL than expected |
+| 🔴 **Broken** | The page was removed (404/410, soft 404, redirect to home) or the link is gone |
+| ⚪ **Unreadable** | Bot protection or a timeout. Retried next time, never counted as lost |
 
-Issues and pull requests are welcome. Run the tests with `npm test`.
+## ⚠️ Limits
 
-## License
+- The raw HTML is read, the way search engines read it first. Links injected later by JavaScript are not seen.
+- Some sites block every automated visitor. Those stay *unreadable*; check them by hand.
+- It does not check whether Google has actually indexed the page, because that needs a search API key.
 
-MIT. Built and maintained by [BacklinkAjans](https://backlinkajans.com/en), where we use the same logic to monitor thousands of published links for our customers.
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Run the tests with `npm test`. README images are generated with `node scripts/make-assets.mjs`.
+
+---
+
+<div align="center">
+
+MIT License · Built and maintained by **[BacklinkAjans](https://backlinkajans.com/en)**<br>
+<sub>We use the same checks to monitor thousands of published links for our customers.</sub>
+
+</div>

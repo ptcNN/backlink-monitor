@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="250" viewBox="0 0 1280 250" role="img" aria-label="How tracking works">
+  <rect width="1280" height="250" rx="24" fill="#0c0a09"/>
+  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+    <text x="32" y="44" font-size="15" font-weight="700" fill="#78716c" letter-spacing=".12em">HOW TRACKING WORKS</text>
+    <g transform="translate(32 70)">
+      <rect width="360" height="150" rx="18" fill="#1c1917" stroke="#292524"/>
+      <circle cx="40" cy="42" r="18" fill="#fafaf9"/>
+      <text x="40" y="49" text-anchor="middle" font-size="18" font-weight="800" fill="#0c0a09">1</text>
+      <text x="72" y="49" font-size="22" font-weight="700" fill="#fafaf9">Add your links</text>
+      <rect x="24" y="78" width="106.8" height="30" rx="8" fill="#0c0a09" stroke="#292524"/>
+      <text x="36" y="98.5" font-size="15" fill="#34d399" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">links.csv</text>
+      <text x="24" y="134" font-size="16" fill="#a8a29e">page, target</text>
+    </g><g transform="translate(444 70)">
+      <rect width="360" height="150" rx="18" fill="#1c1917" stroke="#292524"/>
+      <circle cx="40" cy="42" r="18" fill="#fafaf9"/>
+      <text x="40" y="49" text-anchor="middle" font-size="18" font-weight="800" fill="#0c0a09">2</text>
+      <text x="72" y="49" font-size="22" font-weight="700" fill="#fafaf9">GitHub checks daily</text>
+      <rect x="24" y="78" width="152.79999999999998" height="30" rx="8" fill="#0c0a09" stroke="#292524"/>
+      <text x="36" y="98.5" font-size="15" fill="#34d399" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">GitHub Actions</text>
+      <text x="24" y="134" font-size="16" fill="#a8a29e">free, no server</text>
+    </g><g transform="translate(856 70)">
+      <rect width="360" height="150" rx="18" fill="#1c1917" stroke="#292524"/>
+      <circle cx="40" cy="42" r="18" fill="#34d399"/>
+      <text x="40" y="49" text-anchor="middle" font-size="18" font-weight="800" fill="#0c0a09">3</text>
+      <text x="72" y="49" font-size="22" font-weight="700" fill="#fafaf9">Get notified</text>
+      <rect x="24" y="78" width="152.79999999999998" height="30" rx="8" fill="#0c0a09" stroke="#292524"/>
+      <text x="36" y="98.5" font-size="15" fill="#34d399" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">Issue + e-mail</text>
+      <text x="24" y="134" font-size="16" fill="#a8a29e">only when it changes</text>
+    </g>
+    <path d="M400 145 h34" stroke="#78716c" stroke-width="3" stroke-linecap="round"/><path d="M428 137 l10 8 -10 8" stroke="#78716c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M812 145 h34" stroke="#78716c" stroke-width="3" stroke-linecap="round"/><path d="M840 137 l10 8 -10 8" stroke="#78716c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
