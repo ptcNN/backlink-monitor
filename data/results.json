@@ -1,0 +1,60 @@
+{
+  "https://kimolog.com/teknoloji/yigit-aksut-kimdir|backlinkajans.com": {
+    "page": "https://kimolog.com/teknoloji/yigit-aksut-kimdir",
+    "target": "backlinkajans.com",
+    "expect": "dofollow",
+    "checkedAt": "2026-12-02T02:59:59.282Z",
+    "httpStatus": 200,
+    "finalUrl": "https://kimolog.com/teknoloji/yigit-aksut-kimdir",
+    "pageState": "live",
+    "title": "Yiğit Aksüt Kimdir? SEO Uzmanı ve BacklinkAjans Kurucusu",
+    "link": {
+      "href": "https://www.backlinkajans.com/",
+      "anchor": "backlinkajans.com",
+      "rel": [
+        "noopener"
+      ],
+      "region": "content"
+    },
+    "linkStatus": "dofollow",
+    "linkCount": 3,
+    "noindex": false,
+    "canonical": "https://kimolog.com/teknoloji/yigit-aksut-kimdir",
+    "canonicalStatus": "same",
+    "issues": [],
+    "health": "ok",
+    "note": "Demo - replace with your own links"
+  },
+  "https://en.wikipedia.org/wiki/Node.js|nodejs.org": {
+    "page": "https://en.wikipedia.org/wiki/Node.js",
+    "target": "nodejs.org",
+    "expect": "any",
+    "checkedAt": "2026-12-02T02:59:58.878Z",
+    "httpStatus": 200,
+    "finalUrl": "https://en.wikipedia.org/wiki/Node.js",
+    "pageState": "live",
+    "title": "Node.js - Wikipedia",
+    "link": {
+      "href": "https://nodejs.org/",
+      "anchor": "Official website",
+      "rel": [
+        "mw:extlink",
+        "nofollow"
+      ],
+      "region": "content"
+    },
+    "linkStatus": "nofollow",
+    "linkCount": 45,
+    "noindex": false,
+    "canonical": "https://en.wikipedia.org/wiki/Node.js",
+    "canonicalStatus": "same",
+    "issues": [
+      {
+        "code": "nofollow_info",
+        "kind": "nofollow"
+      }
+    ],
+    "health": "ok",
+    "note": "Demo - a nofollow link that is expected"
+  }
+}
