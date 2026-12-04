@@ -13,4 +13,4 @@ No changes.
 | 🟢 | [kimolog.com/teknoloji/yigit-aksut-kimdir](https://kimolog.com/teknoloji/yigit-aksut-kimdir) | backlinkajans.com | dofollow | backlinkajans.com | — |
 | 🟢 | [en.wikipedia.org/wiki/Node.js](https://en.wikipedia.org/wiki/Node.js) | nodejs.org | nofollow | Official website | Link is nofollow |
 
-<sub>Generated: 2026-12-03T07:47:30.265Z · [backlink-monitor](https://github.com/ptcNN/backlink-monitor) · Open source — [BacklinkAjans](https://backlinkajans.com/en)</sub>
+<sub>Generated: 2026-12-04T15:01:45.357Z · [backlink-monitor](https://github.com/ptcNN/backlink-monitor) · Open source — [BacklinkAjans](https://backlinkajans.com/en)</sub>
